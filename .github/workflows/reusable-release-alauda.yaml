@@ -14,12 +14,13 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4.1.6
+        uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29 # v4.1.6
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
         with:
           go-version-file: go.mod
           cache: false
@@ -28,11 +29,11 @@ jobs:
         id: generate_version
         run: |
           # remove "alauda-" prefix
-          GENERATED_VERSION=$(echo "${{ github.ref_name }}" | sed 's/alauda-//')
+          GENERATED_VERSION=$(echo "$GITHUB_REF_NAME" | sed 's/alauda-//')
           echo "GENERATED_VERSION=$GENERATED_VERSION" >> $GITHUB_OUTPUT
 
       - name: Set up GoReleaser
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@e435ccd777264be153ace6237001ef4d979d3a7a # v6
         with:
           version: v2.1.0
           args: release -f=goreleaser-alauda.yml
