@@ -13,8 +13,8 @@ jobs:
   tag:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - name: Checkout code # zizmor: ignore[artipacked] the tag push below needs the credentials
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0  # fetch all tags
 
@@ -55,8 +55,9 @@ jobs:
 
       - name: Find latest tag with this prefix
         id: latest
+        env:
+          TAG_PREFIX: ${{ steps.extract.outputs.tag_prefix }}
         run: |
-          TAG_PREFIX="${{ steps.extract.outputs.tag_prefix }}"
           echo "Looking for tags with prefix: $TAG_PREFIX"
 
           EXISTING_TAGS=$(git tag --list "${TAG_PREFIX}-*" | sort -V)
@@ -76,8 +77,9 @@ jobs:
           echo "new_tag=$NEW_TAG" >> $GITHUB_OUTPUT
 
       - name: Create and push new tag
+        env:
+          NEW_TAG: ${{ steps.latest.outputs.new_tag }}
         run: |
-          NEW_TAG="${{ steps.latest.outputs.new_tag }}"
           git tag "$NEW_TAG"
           git push origin "$NEW_TAG"
 
